@@ -14,6 +14,10 @@ const statusEl = document.getElementById('status');
 canvas.width = VIEW.W;
 canvas.height = VIEW.H;
 const ctx = canvas.getContext('2d');
+if (!ctx) {
+  statusEl.textContent = 'This game needs a browser with canvas support.';
+  throw new Error('2d canvas context unavailable');
+}
 
 let state = freshState();
 applyShotPreset(state);

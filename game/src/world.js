@@ -211,7 +211,11 @@ export function interact(state, id) {
         return { sound: 'tick' };
       }
       if (!f.gearInstalled) {
-        say(state, 'Pip', 'The Great Clock stands silent, its face open like a wound. A gear is missing from its heart.');
+        if (has(state, 'gear')) {
+          say(state, 'Pip', 'The clockwork gapes open, one gear short — and the gear is right here in my pocket. I should fit it in.');
+        } else {
+          say(state, 'Pip', 'The Great Clock stands silent, its face open like a wound. A gear is missing from its heart.');
+        }
         return { sound: 'tick' };
       }
       if (has(state, 'windingKey')) {
