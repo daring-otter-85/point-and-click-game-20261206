@@ -3,11 +3,11 @@
 // coordinates are scaled back through getBoundingClientRect.
 
 import { VIEW, hotspotAt } from './scenes.js';
-import { interact, useItemOn, combine, say, ITEMS } from './world.js';
+import { examine, applyItem, merge, speak, ITEMS } from './world.js';
 import { sfx } from './audio.js';
 
 const { W, INV_Y } = VIEW;
-const SLOT = { x0: 150, size: 56, gap: 10, count: 8 };
+const slotBox = { x0: 150, size: 56, gap: 10, count: 8 };
 
 export function createInput(canvas, getState, onSceneChange) {
   const input = {
@@ -23,10 +23,10 @@ export function createInput(canvas, getState, onSceneChange) {
   }
 
   function slotAt(x, y) {
-    if (y < INV_Y + 14 || y > INV_Y + 14 + SLOT.size) return -1;
-    for (let i = 0; i < SLOT.count; i++) {
-      const sx = SLOT.x0 + i * (SLOT.size + SLOT.gap);
-      if (x >= sx && x <= sx + SLOT.size) return i;
+    if (y < INV_Y + 14 || y > INV_Y + 14 + slotBox.size) return -1;
+    for (let i = 0; i < slotBox.count; i++) {
+      const sx = slotBox.x0 + i * (slotBox.size + slotBox.gap);
+      if (x >= sx && x <= sx + slotBox.size) return i;
     }
     return -1;
   }
@@ -39,7 +39,7 @@ export function createInput(canvas, getState, onSceneChange) {
     return null;
   }
 
-  function refreshHover(p) {
+  function updateHover(p) {
     const state = getState();
     input.mouseX = p.x; input.mouseY = p.y;
     input.hoverButton = state.started ? buttonAt(p.x, p.y) : null;
@@ -52,7 +52,7 @@ export function createInput(canvas, getState, onSceneChange) {
       : input.hover ? 'pointer' : 'default';
   }
 
-  canvas.addEventListener('pointermove', (e) => refreshHover(toGame(e)));
+  canvas.addEventListener('pointermove', (e) => updateHover(toGame(e)));
   canvas.addEventListener('pointerleave', () => {
     input.mouseX = -1; input.mouseY = -1; input.hover = null; input.hoverSlot = -1; input.hoverButton = null;
     canvas.style.cursor = 'default';
@@ -66,14 +66,14 @@ export function createInput(canvas, getState, onSceneChange) {
   canvas.addEventListener('pointerdown', (e) => {
     const state = getState();
     const p = toGame(e);
-    refreshHover(p);
+    updateHover(p);
     sfx.unlock();
 
     // Title screen: the BEGIN button.
     if (!state.started) {
       if (p.x >= 490 && p.x <= 790 && p.y >= 508 && p.y <= 572) {
         state.started = true;
-        say(state, 'Pip', 'Master Anselm is gone. The Great Clock stopped at 11:47 — and his last letter is hidden somewhere in this house. Wind the clock before midnight.');
+        speak(state, 'Pip', 'Master Anselm is gone. The Great Clock stopped at 11:47 — and his last letter is hidden somewhere in this house. Wind the clock before midnight.');
         sfx.page();
       }
       return;
@@ -102,9 +102,9 @@ export function createInput(canvas, getState, onSceneChange) {
       const itemId = state.inventory[input.hoverSlot];
       if (!itemId) return;
       if (state.selected && state.selected !== itemId) {
-        const line = combine(state, state.selected, itemId);
-        if (line) { say(state, 'Pip', line); sfx.use(); }
-        else { say(state, 'Pip', `The ${ITEMS[state.selected].name} and the ${ITEMS[itemId].name} don't fit together. Not like that, anyway.`); sfx.error(); }
+        const line = merge(state, state.selected, itemId);
+        if (line) { speak(state, 'Pip', line); sfx.use(); }
+        else { speak(state, 'Pip', `The ${ITEMS[state.selected].name} and the ${ITEMS[itemId].name} don't fit together. Not like that, anyway.`); sfx.error(); }
         state.selected = null;
       } else {
         state.selected = state.selected === itemId ? null : itemId;
@@ -152,15 +152,15 @@ export function runPending(state) {
   state.pipWalking = false;
   let result;
   if (pending.item) {
-    result = useItemOn(state, pending.item, pending.hotspot);
+    result = applyItem(state, pending.item, pending.hotspot);
     if (!result.used) {
       state.selected = null;
-      say(state, 'Pip', 'That doesn\'t work here.');
+      speak(state, 'Pip', 'That doesn\'t work here.');
     } else if (result.sound !== 'chime') {
       state.selected = null;
     }
   } else {
-    result = interact(state, pending.hotspot);
+    result = examine(state, pending.hotspot);
   }
   if (result && result.sound) playSound(result.sound);
   if (state.won && result && result.sound === 'chime') sfx.midnightChime();

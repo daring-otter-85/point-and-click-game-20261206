@@ -5,7 +5,7 @@
 // the game plays; it only sets up state before the first frame.
 
 import { SCENES } from './scenes.js';
-import { say } from './world.js';
+import { speak } from './world.js';
 
 export function applyShotPreset(state) {
   const params = new URLSearchParams(window.location.search);
@@ -18,7 +18,7 @@ export function applyShotPreset(state) {
     state.pipX = 560; state.pipTargetX = 560;
     state.inventory = ['brassKey', 'screwdriver'];
     state.selected = null;
-    say(state, 'Pip', 'Master Anselm is gone. The Great Clock stopped at 11:47 — and his last letter is hidden somewhere in this house. Wind the clock before midnight.');
+    speak(state, 'Pip', 'Master Anselm is gone. The Great Clock stopped at 11:47 — and his last letter is hidden somewhere in this house. Wind the clock before midnight.');
     state.dialogue.shown = state.dialogue.text.length;
     state.demoHover = SCENES.workshop.hotspots.find((h) => h.id === 'drawer');
   } else if (shot === 'play') {
@@ -29,7 +29,7 @@ export function applyShotPreset(state) {
     state.flags.birdhouseOpen = true; // the gear in hand came out of it
     state.inventory = ['brassKey', 'gear'];
     state.selected = 'gear';
-    say(state, 'Tock, the brass cat', '"A gear without a key is a song without a voice," Tock says. "The desk upstairs keeps the Master\'s keys."');
+    speak(state, 'Tock, the brass cat', '"A gear without a key is a song without a voice," Tock says. "The desk upstairs keeps the Master\'s keys."');
     state.dialogue.shown = state.dialogue.text.length;
     state.demoHover = SCENES.garden.hotspots.find((h) => h.id === 'birdhouse');
   } else if (shot === 'end') {
@@ -43,7 +43,7 @@ export function applyShotPreset(state) {
     state.won = true;
     state.inventory = ['letter'];
     state.moves = 14;
-    say(state, 'The Great Clock', 'Click… click… CLICK. The gears catch. The hands sweep to twelve — and a hidden drawer springs open, holding a sealed letter.');
+    speak(state, 'The Great Clock', 'Click… click… CLICK. The gears catch. The hands sweep to twelve — and a hidden drawer springs open, holding a sealed letter.');
     state.dialogue.shown = state.dialogue.text.length;
   }
 }

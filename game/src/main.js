@@ -3,7 +3,7 @@
 // no network: the page loads its modules from beside it and nothing else.
 
 import { VIEW } from './scenes.js';
-import { freshState, updateObjective } from './world.js';
+import { freshState, refreshObjective } from './world.js';
 import { render } from './render.js';
 import { createInput, runPending } from './input.js';
 import { applyShotPreset } from './shots.js';
@@ -21,7 +21,7 @@ if (!ctx) {
 
 let state = freshState();
 applyShotPreset(state);
-updateObjective(state);
+refreshObjective(state);
 
 const input = createInput(canvas, () => state, (action) => {
   if (action === 'restart') {
